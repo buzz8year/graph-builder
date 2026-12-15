@@ -1,5 +1,7 @@
 package visualizer.panel;
 
+
+import visualizer.theme.Palette;
 import visualizer.MainFrame;
 import visualizer.button.WindowButton;
 
@@ -24,7 +26,7 @@ public class TitlePanel
     public void build()
     {
         panel = new JPanel(new BorderLayout());
-        panel.setBackground(visualizer.ApplicationRunner.BG);
+        panel.setBackground(Palette.BG);
 
         // NOTE: fullWindowContent puts the top ~28px under the OS title-bar / traffic-light
         // zone. Pad above the custom buttons (which sit top-left) so they clear the native

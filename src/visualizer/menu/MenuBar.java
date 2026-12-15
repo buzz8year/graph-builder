@@ -1,5 +1,10 @@
 package visualizer.menu;
 
+
+
+
+import visualizer.theme.Palette;
+import visualizer.theme.Typography;
 import visualizer.label.Display;
 import visualizer.MainFrame;
 import visualizer.label.ModeLabel;
@@ -21,7 +26,7 @@ public class MenuBar extends JMenuBar
     public Graph graph;
 
     // NOTE: Hosted inside the left panel bar (SidePanel), which paints the shared
-    // ApplicationRunner.BG fill; the bar itself only stacks its menus vertically.
+    // Palette.BG fill; the bar itself only stacks its menus vertically.
     private static final int MENU_H   = 25;      // NOTE: chat --row-height for one stacked menu row
     private static final int ROW_GAP  = 5;       // NOTE: gap between stacked menu rows
 
@@ -117,8 +122,8 @@ public class MenuBar extends JMenuBar
         this.algoMenu = algoMenu;
 
         setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
-        setBackground(new Color(0, 0, 0, 0));
-        setFont(visualizer.ApplicationRunner.UI_FONT);
+        setBackground(Palette.TRANSPARENT);
+        setFont(Typography.UI_FONT);
 
         // NOTE: Stack the menus top-to-bottom down the bar (JMenuBar defaults to horizontal).
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
@@ -132,7 +137,7 @@ public class MenuBar extends JMenuBar
             // shows through instead of the flat near-black look.
             m.setOpaque(false);
             m.setBorder(new EmptyBorder(0, 15, 0, 0));
-            m.setBackground(new Color(0, 0, 0, 0));
+            m.setBackground(Palette.TRANSPARENT);
 
             // NOTE: Stretch each menu across the bar and left-align it.
             m.setAlignmentX(Component.LEFT_ALIGNMENT);

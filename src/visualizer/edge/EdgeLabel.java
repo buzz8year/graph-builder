@@ -1,5 +1,7 @@
 package visualizer.edge;
 
+
+import visualizer.theme.Typography;
 import javax.swing.*;
 import java.awt.*;
 
@@ -9,7 +11,7 @@ public class EdgeLabel extends JLabel
     {
         super(text, SwingConstants.CENTER);
 
-        setFont(visualizer.ApplicationRunner.MONO_FONT);   // edge weights render in the chat's code stack
+        setFont(Typography.MONO_FONT);   // edge weights render in the chat's code stack
         setForeground(Color.WHITE);
     }
 }

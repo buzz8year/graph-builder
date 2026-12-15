@@ -1,5 +1,6 @@
 package visualizer.border;
 
+import visualizer.theme.Palette;
 import java.awt.*;
 
 // NOTE: Custom border that paints a rounded-rect outline with a fixed arc,
@@ -19,7 +20,7 @@ public class RoundedBorder implements javax.swing.border.Border
     {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g2.setColor(new Color(0x22ffffff, true));   // #ffffff22
+        g2.setColor(Palette.HAIRLINE);
         g2.setStroke(new BasicStroke(1f));
         g2.drawRoundRect(x, y, width - 1, height - 1, arc, arc);
         g2.dispose();

@@ -1,5 +1,6 @@
 package visualizer.button;
 
+import visualizer.theme.Palette;
 import javax.swing.*;
 import java.awt.*;
 
@@ -35,8 +36,8 @@ public final class WindowButton extends JButton
 
         g2.setStroke(new BasicStroke(1f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
 
-        g2.setColor(new Color(240, 240, 240));
-        if (m.isRollover() || m.isArmed()) g2.setColor(visualizer.ApplicationRunner.ACCENT);
+        g2.setColor(Palette.GLYPH);
+        if (m.isRollover() || m.isArmed()) g2.setColor(Palette.ACCENT);
 
         int cx = w / 2, cy = h / 2, r = 5;
 

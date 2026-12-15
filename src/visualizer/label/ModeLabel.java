@@ -1,6 +1,6 @@
 package visualizer.label;
 
-import visualizer.ApplicationRunner;
+import visualizer.theme.Typography;
 import visualizer.status.StatusLabel;
 
 import javax.swing.*;
@@ -39,7 +39,7 @@ public class ModeLabel extends JLabel
 
         setName("Mode");
         setForeground(Color.WHITE);
-        setFont(ApplicationRunner.ui().deriveFont(Font.BOLD));
+        setFont(Typography.UI_FONT_BOLD);
         setToolTipText("The mode or command currently selected.");
     }
 

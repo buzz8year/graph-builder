@@ -1,6 +1,6 @@
 package visualizer.icon;
 
-import visualizer.ApplicationRunner;
+import visualizer.theme.Palette;
 import visualizer.menu.MenuBar;
 
 import javax.swing.*;
@@ -103,14 +103,14 @@ public final class AppIcons
         g2.setColor(c);
         line(g2, x - r, y, x + r, y);
         line(g2, x, y - r, x, y + r);
-        g2.setColor(ApplicationRunner.TEXT);
+        g2.setColor(Palette.TEXT);
     }
 
     private static void minus(Graphics2D g2, double x, double y, double r, Color c)
     {
         g2.setColor(c);
         line(g2, x - r, y, x + r, y);
-        g2.setColor(ApplicationRunner.TEXT);
+        g2.setColor(Palette.TEXT);
     }
 
     // NOTE: Classic pointer arrow: apex top-left, tail bottom-right, filled so it
@@ -128,11 +128,11 @@ public final class AppIcons
 
     private static void draw(Graphics2D g2, String key)
     {
-        Color TEXT = ApplicationRunner.TEXT;
-        Color MUTED = ApplicationRunner.MUTED;
-        Color ACCENT = ApplicationRunner.ACCENT;
-        Color ACCENT2 = ApplicationRunner.ACCENT2;
-        Color DANGER = ApplicationRunner.DANGER;
+        Color TEXT = Palette.TEXT;
+        Color MUTED = Palette.MUTED;
+        Color ACCENT = Palette.ACCENT;
+        Color ACCENT2 = Palette.ACCENT2;
+        Color DANGER = Palette.DANGER;
         g2.setColor(TEXT);
 
         switch (key)

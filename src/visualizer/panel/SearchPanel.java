@@ -1,5 +1,9 @@
 package visualizer.panel;
 
+
+
+import visualizer.theme.Typography;
+import visualizer.theme.Palette;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
@@ -14,7 +18,6 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JList;
 import javax.swing.JScrollPane;
-import visualizer.ApplicationRunner;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.Timer;
@@ -55,9 +58,9 @@ public class SearchPanel extends JPanel
         this.bar.setLayout(new FlowLayout(FlowLayout.LEFT, FIELD_BTN_GAP, 0));
 
         this.field.setOpaque(false);
-        this.field.setForeground(ApplicationRunner.TEXT);
-        this.field.setCaretColor(ApplicationRunner.TEXT);
-        this.field.setFont(ApplicationRunner.UI_FONT.deriveFont(22.0f));
+        this.field.setForeground(Palette.TEXT);
+        this.field.setCaretColor(Palette.TEXT);
+        this.field.setFont(Typography.SEARCH_FONT);
         this.field.setPreferredSize(new Dimension(FIELD_WIDTH, BAR_HEIGHT));
         this.field.setMinimumSize(new Dimension(FIELD_WIDTH, BAR_HEIGHT));
         this.field.setMaximumSize(new Dimension(FIELD_WIDTH, BAR_HEIGHT));
@@ -82,11 +85,11 @@ public class SearchPanel extends JPanel
 
         this.historyList.setModel(this.historyModel);
         this.historyList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        this.historyList.setFont(ApplicationRunner.UI_FONT.deriveFont(15.0f));
-        this.historyList.setBackground(ApplicationRunner.BG);
-        this.historyList.setForeground(ApplicationRunner.TEXT);
-        this.historyList.setSelectionBackground(ApplicationRunner.ACCENT);
-        this.historyList.setSelectionForeground(ApplicationRunner.BG);
+        this.historyList.setFont(Typography.LIST_FONT);
+        this.historyList.setBackground(Palette.BG);
+        this.historyList.setForeground(Palette.TEXT);
+        this.historyList.setSelectionBackground(Palette.ACCENT);
+        this.historyList.setSelectionForeground(Palette.BG);
         this.historyList.setCellRenderer(new StateRenderer());
         this.historyList.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
 
@@ -110,7 +113,7 @@ public class SearchPanel extends JPanel
 
         JScrollPane scroll = new JScrollPane(this.historyList);
         scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.getViewport().setBackground(ApplicationRunner.BG);
+        scroll.getViewport().setBackground(Palette.BG);
         scroll.setPreferredSize(new Dimension(HISTORY_WIDTH, HISTORY_HEIGHT));
         scroll.setMaximumSize(new Dimension(HISTORY_WIDTH, HISTORY_HEIGHT));
 

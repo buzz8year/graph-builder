@@ -1,5 +1,7 @@
 package visualizer.button;
 
+
+import visualizer.theme.Palette;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -12,8 +14,8 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import javax.swing.JButton;
 
-public final class SpotlightButton
-extends JButton {
+public final class SearchButton extends JButton
+{
     private final Color fill;
     private final Glyph glyph;
     private boolean hover;
@@ -22,7 +24,8 @@ extends JButton {
 
     public enum Glyph { HISTORY, ALGORITHMS, MODES, GENERATE }
 
-    public SpotlightButton(Glyph glyph, Color fill, String tip, Runnable action) {
+    public SearchButton(Glyph glyph, Color fill, String tip, Runnable action)
+    {
         this.glyph = glyph;
         this.fill = fill;
         this.setToolTipText(tip);
@@ -36,14 +39,14 @@ extends JButton {
 
             @Override
             public void mouseEntered(MouseEvent e) {
-                SpotlightButton.this.hover = true;
-                SpotlightButton.this.repaint();
+                SearchButton.this.hover = true;
+                SearchButton.this.repaint();
             }
 
             @Override
             public void mouseExited(MouseEvent e) {
-                SpotlightButton.this.hover = false;
-                SpotlightButton.this.repaint();
+                SearchButton.this.hover = false;
+                SearchButton.this.repaint();
             }
         });
         this.addChangeListener(e -> this.repaint());
@@ -52,12 +55,14 @@ extends JButton {
         }
     }
 
-    private boolean isHover() {
+    private boolean isHover()
+    {
         return this.hover || this.getModel().isRollover();
     }
 
     @Override
-    protected void paintComponent(Graphics g) {
+    protected void paintComponent(Graphics g)
+    {
         Graphics2D g2 = (Graphics2D)g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         int w = this.getWidth();
@@ -69,25 +74,29 @@ extends JButton {
         int cy = y + size / 2;
         int borderSize = size - 4;
         if (this.getModel().isArmed()) {
-            g2.setColor(new Color(255, 255, 255, 60));
+            g2.setColor(Palette.ICON_SOFT);
             g2.fillOval(cx - borderSize / 2, cy - borderSize / 2, borderSize, borderSize);
         } else if (this.isHover()) {
-            g2.setColor(new Color(255, 255, 255, 30));
+            g2.setColor(Palette.ICON_DIM);
             g2.fillOval(cx - borderSize / 2, cy - borderSize / 2, borderSize, borderSize);
         }
-        g2.setColor(this.isHover() ? new Color(255, 255, 255, 165) : new Color(255, 255, 255, 95));
+        g2.setColor(this.isHover() ? Palette.ICON_HOVER : Palette.withAlpha(Color.WHITE, 95));
         g2.setStroke(new BasicStroke(1.2f));
         g2.drawOval(cx - borderSize / 2, cy - borderSize / 2, borderSize, borderSize);
         this.drawGlyph(g2, this.glyph, cx, cy, GLYPH_SIZE, Color.WHITE);
         g2.dispose();
     }
 
-    private void drawGlyph(Graphics2D g2, Glyph kind, int cx, int cy, int size, Color c) {
+    private void drawGlyph(Graphics2D g2, Glyph kind, int cx, int cy, int size, Color c)
+    {
         g2.setColor(c);
         float stroke = 1.0f;
+
         g2.setStroke(new BasicStroke(stroke, 1, 1));
         int half = size / 2;
-        switch (kind) {
+
+        switch (kind)
+        {
             case HISTORY: {
                 int d = (int)((double)size * 0.72d);
                 int ox = cx - d / 2;

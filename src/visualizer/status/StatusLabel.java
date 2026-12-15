@@ -1,5 +1,9 @@
 package visualizer.status;
 
+
+
+import visualizer.theme.Typography;
+import visualizer.theme.Palette;
 import visualizer.MainFrame;
 import visualizer.label.ModeLabel;
 import visualizer.icon.AppIcons;
@@ -15,10 +19,10 @@ import java.awt.*;
 // dims to a bit transparent once that command has finished executing.
 public class StatusLabel extends JPanel
 {
-    private static final Color PANEL_FILL = visualizer.ApplicationRunner.PANEL;   // NOTE: chat card surface
-    private static final Color ACCENT     = visualizer.ApplicationRunner.ACCENT;   // NOTE: indigo accent
-    private static final Color MUTED      = visualizer.ApplicationRunner.MUTED;    // NOTE: gray secondary
-    private static final Color TEXT       = visualizer.ApplicationRunner.TEXT;      // NOTE: white primary
+    private static final Color PANEL_FILL = Palette.PANEL;   // NOTE: chat card surface
+    private static final Color ACCENT     = Palette.ACCENT;   // NOTE: indigo accent
+    private static final Color MUTED      = Palette.MUTED;    // NOTE: gray secondary
+    private static final Color TEXT       = Palette.TEXT;      // NOTE: white primary
     private static final int PAD_X        = 12;   // NOTE: text inset inside the rounded fill
     private static final int PAD_TOP      = 11;   // NOTE: inset at the top of the fill (1px more room above the badge line)
     private static final int CMD_ROW      = 32;   // NOTE: height of the command line
@@ -127,13 +131,13 @@ public class StatusLabel extends JPanel
         // NOTE: the badge glyphs are 4px smaller than the UI font (2px on top of the first
         // step), but the chip keeps the full UI line height, so the row layout and the
         // name's baseline do not shift.
-        Font capF = visualizer.ApplicationRunner.ui().deriveFont((float) (visualizer.ApplicationRunner.UI_SIZE - 4));
+        Font capF = Typography.CAPTION_FONT;
         g2.setFont(capF);
 
         // NOTE: width of the small text
         FontMetrics capM = g2.getFontMetrics(capF);
         // NOTE: its height
-        FontMetrics lineM = g2.getFontMetrics(visualizer.ApplicationRunner.UI_FONT);
+        FontMetrics lineM = g2.getFontMetrics(Typography.UI_FONT);
 
         String cap = "CURRENT";
         int capX = PAD_X + 16 + 6;
@@ -147,14 +151,14 @@ public class StatusLabel extends JPanel
         int arc = badgeH;
 
         // NOTE: every part of the chip fades with the row (alpha a) once the command has run
-        g2.setColor(new Color(ACCENT.getRed(), ACCENT.getGreen(), ACCENT.getBlue(), a * 64 / 255));
+        g2.setColor(Palette.withAlpha(ACCENT, a * 64 / 255));
         g2.fillRoundRect(capX, badgeY, badgeW, badgeH, arc, arc);
 
-        g2.setColor(new Color(ACCENT.getRed(), ACCENT.getGreen(), ACCENT.getBlue(), a * 150 / 255));
+        g2.setColor(Palette.withAlpha(ACCENT, a * 150 / 255));
         g2.setStroke(new BasicStroke(1f));
 
         g2.drawRoundRect(capX, badgeY, badgeW, badgeH, arc, arc);
-        g2.setColor(new Color(TEXT.getRed(), TEXT.getGreen(), TEXT.getBlue(), a));
+        g2.setColor(Palette.withAlpha(TEXT, a));
 
         // NOTE: centred inside the chip height
         g2.drawString(cap,
@@ -163,10 +167,10 @@ public class StatusLabel extends JPanel
 
         int x = capX + badgeW + 10;
 
-        Font cmdF = visualizer.ApplicationRunner.UI_FONT;
+        Font cmdF = Typography.UI_FONT;
         g2.setFont(cmdF);
 
-        g2.setColor(new Color(TEXT.getRed(), TEXT.getGreen(), TEXT.getBlue(), a));
+        g2.setColor(Palette.withAlpha(TEXT, a));
         String shown = elide(name, g2.getFontMetrics(cmdF), right - x);
 
         g2.drawString(shown, x, y + baseline(g2, cmdF, rowH));
@@ -176,10 +180,10 @@ public class StatusLabel extends JPanel
         // to as many lines as it needs, so a long traversal reads in full.
         if (!result.isEmpty())
         {
-            Font resF = visualizer.ApplicationRunner.UI_FONT;
+            Font resF = Typography.UI_FONT;
             g2.setFont(resF);
 
-            g2.setColor(new Color(TEXT.getRed(), TEXT.getGreen(), TEXT.getBlue(), a));
+            g2.setColor(Palette.withAlpha(TEXT, a));
             FontMetrics fm = g2.getFontMetrics(resF);
 
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, a / 255f));

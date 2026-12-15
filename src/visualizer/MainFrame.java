@@ -1,5 +1,7 @@
 package visualizer;
 
+
+import visualizer.theme.Palette;
 import com.formdev.flatlaf.ui.FlatNativeMacLibrary;
 import com.formdev.flatlaf.util.SystemInfo;
 import visualizer.graph.Graph;
@@ -47,7 +49,7 @@ public class MainFrame extends JFrame
 
     // NOTE: Native window border stroke: color #aaaaaa, drawn 1px wide. A width of
     // 0 would draw no stroke at all, so the color needs a non-zero width to be visible.
-    public static final Color WINDOW_BORDER_COLOR = new Color(0xff666666);
+    public static final Color WINDOW_BORDER_COLOR = Palette.WINDOW_BORDER;
     public static final float WINDOW_BORDER_WIDTH = 0.75f;
 
     /**
@@ -73,7 +75,7 @@ public class MainFrame extends JFrame
         // edges. A decorated frame is natively resizable, so setResizable(true)
         // gives real drag-to-resize borders.
         setResizable(true);
-        setBackground(visualizer.ApplicationRunner.BG);
+        setBackground(Palette.BG);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         setBounds(SCREEN);

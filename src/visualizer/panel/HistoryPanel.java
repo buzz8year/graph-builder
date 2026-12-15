@@ -1,7 +1,8 @@
 package visualizer.panel;
 
-import visualizer.ApplicationRunner;
 
+import visualizer.theme.Typography;
+import visualizer.theme.Palette;
 import javax.swing.*;
 import java.awt.*;
 
@@ -14,12 +15,12 @@ public class HistoryPanel
         historyTitle.setOpaque(false);
 
         JLabel title = new JLabel("Saved history");
-        title.setFont(ApplicationRunner.UI_FONT.deriveFont(13.0f));
-        title.setForeground(ApplicationRunner.TEXT);
+        title.setFont(Typography.SECTION_FONT);
+        title.setForeground(Palette.TEXT);
 
         JLabel hint = new JLabel("(click a state to restore it)");
-        hint.setFont(ApplicationRunner.UI_FONT.deriveFont(12.0f));
-        hint.setForeground(new Color(150, 150, 150));
+        hint.setFont(Typography.HINT_FONT);
+        hint.setForeground(Palette.HINT);
 
         historyTitle.add(title);
         historyTitle.add(hint);

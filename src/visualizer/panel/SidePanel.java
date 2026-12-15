@@ -1,5 +1,7 @@
 package visualizer.panel;
 
+
+import visualizer.theme.Palette;
 import visualizer.MainFrame;
 import visualizer.border.RoundedBorder;
 import visualizer.icon.AppIcons;
@@ -14,7 +16,7 @@ import java.util.Objects;
 
 // NOTE: Left panel bar: the menu bar and the status bar now live here instead of
 // floating over the frame (top menu strip / bottom status pill over the graph).
-// The bar keeps the same fill as the graph frame (ApplicationRunner.BG) and is
+// The bar keeps the same fill as the graph frame (Palette.BG) and is
 // drawn as a rounded card (CORNER) sitting inside a MARGIN on every side;
 // the card is edged by a hairline #ffffff10 outline over its lighter fill.
 public class SidePanel extends JPanel
@@ -48,7 +50,7 @@ public class SidePanel extends JPanel
         setOpaque(true);
 
         // NOTE: Side-rail color copied from the chat window's sidebar (#1b1b1b).
-        setBackground(visualizer.ApplicationRunner.RAIL);
+        setBackground(Palette.RAIL);
         setBorder(BorderFactory.createEmptyBorder(MARGIN + PAD_TOP, MARGIN + PAD, MARGIN + PAD, MARGIN + PAD));
 
         // NOTE: Menus stack at the top of the bar.
@@ -122,7 +124,7 @@ public class SidePanel extends JPanel
             menuBar.graph.markDone();
         });
         demoComboBox.putClientProperty("JComboBox.buttonStyle", "none");
-        demoComboBox.putClientProperty("JComponent.borderColor", new Color(0, 0, 0, 0));
+        demoComboBox.putClientProperty("JComponent.borderColor", Palette.TRANSPARENT);
         demoComboBox.setBorder(new RoundedBorder(40, 11));
 
         // NOTE: To prevent checkbox from being stretched along all available height.
@@ -190,19 +192,19 @@ public class SidePanel extends JPanel
 
         // NOTE: The bar's frame matches the graph frame's fill (BG), so the panel
         // blends into the canvas; the card inside it is a shade lighter.
-        g2.setColor(visualizer.ApplicationRunner.BG);
+        g2.setColor(Palette.BG);
         g2.fillRect(0, 0, getWidth(), getHeight());
 
         int m = MARGIN;
         int cardW = Math.max(1, getWidth() - 2 * m);
         int cardH = Math.max(1, getHeight() - 2 * m);
 
-        g2.setColor(visualizer.ApplicationRunner.PANEL);   // a quant lighter than BG
+        g2.setColor(Palette.PANEL);   // a quant lighter than BG
         g2.fillRoundRect(m, m, cardW, cardH, 2 * CORNER, 2 * CORNER);
 
         // NOTE: hairline #ffffff10 outline, inset by 1px so the stroke sits inside the
         // fill -- a faint edge, so the card reads as raised without a hard line.
-        g2.setColor(new Color(0x10ffffff, true));
+        g2.setColor(Palette.OVERLAY_FAINT);
         g2.setStroke(new BasicStroke(1f));
         g2.drawRoundRect(m, m, cardW - 1, cardH - 1, 2 * CORNER, 2 * CORNER);
 

@@ -1,5 +1,9 @@
 package visualizer.graph;
 
+
+
+import visualizer.theme.Typography;
+import visualizer.theme.Palette;
 import visualizer.*;
 import visualizer.edge.Edge;
 import visualizer.edge.EdgeDialog;
@@ -54,7 +58,7 @@ public class Graph extends JPanel
 
         setLayout(null);
         setName("Graph");
-        setBackground(visualizer.ApplicationRunner.BG);
+        setBackground(Palette.BG);
         setBounds(0, 0, MainFrame.W, MainFrame.H);
 
         GraphListener gl = new GraphListener(this);
@@ -644,8 +648,8 @@ public class Graph extends JPanel
         String sub = deg + (deg == 1 ? " connection" : " connections");
         String coords = "(x: " + v.x + ", y: " + v.y + ", z: " + Math.round(v.z) + ")";
 
-        Font tf = visualizer.ApplicationRunner.CHAT_FONT;   // chat --type-chat
-        Font sf = visualizer.ApplicationRunner.ANNOT_FONT;   // chat --type-annotation
+        Font tf = Typography.CHAT_FONT;   // chat --type-chat
+        Font sf = Typography.ANNOT_FONT;   // chat --type-annotation
         int tw = g2.getFontMetrics(tf).stringWidth(title);
         int sw = g2.getFontMetrics(sf).stringWidth(sub);
         int cw = g2.getFontMetrics(sf).stringWidth(coords);
@@ -658,15 +662,15 @@ public class Graph extends JPanel
         if (bx < 2) bx = 2;
         if (by < 2) by = v.sy + r + 6;                     // no room above -> drop below
 
-        g2.setColor(visualizer.ApplicationRunner.PANEL);
+        g2.setColor(Palette.PANEL);
         g2.fillRoundRect(bx, by, bw, bh, 12, 12);
-        g2.setColor(ApplicationRunner.BORDER);
+        g2.setColor(Palette.BORDER);
         g2.setStroke(new BasicStroke(1.2f));
         g2.drawRoundRect(bx, by, bw, bh, 12, 12);
-        g2.setColor(visualizer.ApplicationRunner.TEXT);
+        g2.setColor(Palette.TEXT);
         g2.setFont(tf);
         g2.drawString(title, bx + (bw - tw) / 2, by + 16);
-        g2.setColor(visualizer.ApplicationRunner.MUTED);
+        g2.setColor(Palette.MUTED);
         g2.setFont(sf);
         g2.drawString(sub, bx + (bw - sw) / 2, by + 31);
         g2.drawString(coords, bx + (bw - cw) / 2, by + 45);
@@ -680,8 +684,8 @@ public class Graph extends JPanel
         String title = "Edge: " + v1n + (dir ? " → " : " — ") + v2n;   // entity name + endpoints
         String sub = "weight: " + e.weight + (dir ? " · directed" : " · undirected");
 
-        Font tf = visualizer.ApplicationRunner.CHAT_FONT;   // chat --type-chat
-        Font sf = visualizer.ApplicationRunner.ANNOT_FONT;   // chat --type-annotation
+        Font tf = Typography.CHAT_FONT;   // chat --type-chat
+        Font sf = Typography.ANNOT_FONT;   // chat --type-annotation
         int tw = g2.getFontMetrics(tf).stringWidth(title);
         int sw = g2.getFontMetrics(sf).stringWidth(sub);
         int bw = Math.max(tw, sw) + 18;
@@ -694,15 +698,15 @@ public class Graph extends JPanel
         if (bx < 2) bx = 2;
         if (by < 2) by = my + 8;                 // no room above -> drop below
 
-        g2.setColor(visualizer.ApplicationRunner.PANEL);
+        g2.setColor(Palette.PANEL);
         g2.fillRoundRect(bx, by, bw, bh, 12, 12);
-        g2.setColor(ApplicationRunner.BORDER);
+        g2.setColor(Palette.BORDER);
         g2.setStroke(new BasicStroke(1.2f));
         g2.drawRoundRect(bx, by, bw, bh, 12, 12);
-        g2.setColor(visualizer.ApplicationRunner.TEXT);
+        g2.setColor(Palette.TEXT);
         g2.setFont(tf);
         g2.drawString(title, bx + (bw - tw) / 2, by + 16);
-        g2.setColor(visualizer.ApplicationRunner.MUTED);
+        g2.setColor(Palette.MUTED);
         g2.setFont(sf);
         g2.drawString(sub, bx + (bw - sw) / 2, by + 31);
     }

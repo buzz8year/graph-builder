@@ -1,5 +1,7 @@
 package visualizer.label;
 
+
+import visualizer.theme.Typography;
 import visualizer.graph.Graph;
 
 import javax.swing.*;
@@ -20,7 +22,7 @@ public class Display extends JLabel
 
         setName("Display");
         setForeground(Color.RED);
-        setFont(visualizer.ApplicationRunner.UI_FONT);
+        setFont(Typography.UI_FONT);
     }
 
 
