@@ -1,4 +1,6 @@
 /.DS_Store
+/src/.DS_Store
+/src/visualizer/.DS_Store
 /.idea
 /out
 /src/out

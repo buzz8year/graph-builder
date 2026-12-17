@@ -1,4 +1,4 @@
-package visualizer.panel;
+package visualizer.status;
 
 
 import visualizer.theme.Typography;
@@ -12,7 +12,7 @@ import java.awt.*;
 public final class StateRenderer extends JPanel implements ListCellRenderer<String>
 {
     private final JLabel text = new JLabel();
-    StateRenderer()
+    public StateRenderer()
     {
         setOpaque(false);
 
@@ -32,7 +32,7 @@ public final class StateRenderer extends JPanel implements ListCellRenderer<Stri
             boolean isSelected, boolean cellHasFocus)
     {
         text.setText(value);
-        text.setForeground(isSelected ? Palette.BG : Palette.MUTED);
+        text.setForeground(isSelected ? Palette.WHITE : Palette.MUTED);
         setBackground(isSelected ? Palette.ACCENT : Palette.BG);
         setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
         return this;

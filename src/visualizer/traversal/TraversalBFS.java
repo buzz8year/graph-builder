@@ -1,6 +1,7 @@
 package visualizer.traversal;
 
 import visualizer.graph.Graph;
+import visualizer.demo.DemoRunner;
 import visualizer.vertex.Vertex;
 import visualizer.edge.Edge;
 import visualizer.label.Display;
@@ -24,7 +25,7 @@ public class TraversalBFS
         try
         {
             SwingUtilities.invokeAndWait(() -> graph.source.setState("source"));
-            Thread.sleep(Graph.DEMO_STEP_MS);
+            Thread.sleep(DemoRunner.DEMO_STEP_MS);
         }
         catch (Exception ignored) {}
         traverse(graph.source);
@@ -46,7 +47,7 @@ public class TraversalBFS
 
                 // NOTE: Highlight the vertex being processed (yellow).
                 SwingUtilities.invokeAndWait(() -> v.setState("current"));
-                Thread.sleep(Graph.DEMO_STEP_MS);
+                Thread.sleep(DemoRunner.DEMO_STEP_MS);
 
                 process(v);
 
@@ -63,7 +64,7 @@ public class TraversalBFS
                         if (edge != null)
                         {
                             SwingUtilities.invokeAndWait(() -> edge.setTraversing(true));
-                            Thread.sleep(Graph.DEMO_STEP_MS / 2);
+                            Thread.sleep(DemoRunner.DEMO_STEP_MS / 2);
                         }
 
                         // NOTE: Color discovered neighbors (red).
@@ -73,7 +74,7 @@ public class TraversalBFS
 
                 // NOTE: Done — mark as result (green).
                 SwingUtilities.invokeAndWait(() -> v.setState("result"));
-                Thread.sleep(Graph.DEMO_STEP_MS / 2);
+                Thread.sleep(DemoRunner.DEMO_STEP_MS / 2);
             }
         }
         catch (Exception ignored) {}

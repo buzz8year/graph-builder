@@ -1,6 +1,7 @@
 package visualizer.traversal;
 
 import visualizer.graph.Graph;
+import visualizer.demo.DemoRunner;
 import visualizer.vertex.Vertex;
 import visualizer.edge.Edge;
 
@@ -23,7 +24,7 @@ public class TraversalDijkstra
         try
         {
             SwingUtilities.invokeAndWait(() -> graph.source.setState("source"));
-            Thread.sleep(Graph.DEMO_STEP_MS);
+            Thread.sleep(DemoRunner.DEMO_STEP_MS);
         }
         catch (Exception ignored) {}
 
@@ -55,7 +56,7 @@ public class TraversalDijkstra
                 {
                     // NOTE: Highlight the vertex being finalized (yellow).
                     SwingUtilities.invokeAndWait(() -> current.setState("current"));
-                    Thread.sleep(Graph.DEMO_STEP_MS);
+                    Thread.sleep(DemoRunner.DEMO_STEP_MS);
 
                     // NOTE: Glow the edge that led to this vertex.
                     Vertex parent = findParent(current, done);
@@ -68,7 +69,7 @@ public class TraversalDijkstra
 
                     process(current);
                     SwingUtilities.invokeAndWait(() -> current.setState("result"));
-                    Thread.sleep(Graph.DEMO_STEP_MS / 2);
+                    Thread.sleep(DemoRunner.DEMO_STEP_MS / 2);
                 }
 
                 int currentDistance = distances.get(current);

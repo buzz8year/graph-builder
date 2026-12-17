@@ -10,7 +10,7 @@ import visualizer.label.ModeLabel;
 import visualizer.menu.MenuBar;
 import visualizer.panel.SidePanel;
 import visualizer.panel.SearchPanel;
-import visualizer.status.StatusLabel;
+import visualizer.status.StatusPanel;
 
 import javax.swing.*;
 import java.awt.*;
@@ -22,7 +22,7 @@ public class MainFrame extends JFrame
     public Graph graph;
     public Display display;
     public ModeLabel modeLabel;
-    public StatusLabel statusLabel;
+    public StatusPanel statusPanel;
     public SidePanel sidePanel;
     public MenuBar menuBar;
 
@@ -121,12 +121,14 @@ public class MainFrame extends JFrame
 
         searchPanel = new SearchPanel();
         centerPane.add(searchPanel.getPanel(), JLayeredPane.PALETTE_LAYER);
+
         // NOTE: the saved-state history now lives in a persistent card under the search
         // field (always visible); picking a state restores it.
         searchPanel.attachHistory(graph);
+
         // NOTE: restore the spotlight-bar icon shortcuts — Algorithm, Mode and Generate.
-        searchPanel.getAlgorithmButton().addActionListener(e -> menuBar.openAlgorithmMenu());
         searchPanel.getModeButton().addActionListener(e -> menuBar.openModeMenu());
+        searchPanel.getAlgorithmButton().addActionListener(e -> menuBar.openAlgorithmMenu());
         searchPanel.getGenerateButton().addActionListener(e -> graph.runDemo());
 
         // NOTE: hide the search bar whenever a mode/command is applied; restore it
@@ -190,7 +192,7 @@ public class MainFrame extends JFrame
 
     public void setGraph()
     {
-        graph = new Graph(modeLabel, statusLabel, display);
+        graph = new Graph(modeLabel, statusPanel, display);
         display.setGraph(graph);
 
         // NOTE: The graph keeps the rest of the content pane; the left panel bar takes
@@ -241,7 +243,7 @@ public class MainFrame extends JFrame
         menuBar = new MenuBar(this, graph, modeLabel, display);
 
         // NOTE: The menu bar and the status bar become the contents of one left panel bar.
-        sidePanel = new SidePanel(menuBar, statusLabel);
+        sidePanel = new SidePanel(menuBar, statusPanel);
         add(sidePanel, BorderLayout.WEST);
     }
 
@@ -249,7 +251,7 @@ public class MainFrame extends JFrame
     {
         // NOTE: wire the two surfaces together here, once: the pill reads the name from
         // ModeLabel, and ModeLabel pushes its repaints to the pill.
-        statusLabel = new StatusLabel(modeLabel);
-        modeLabel.attachStatus(statusLabel);
+        statusPanel = new StatusPanel(modeLabel);
+        modeLabel.attachStatus(statusPanel);
     }
 }

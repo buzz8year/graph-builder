@@ -34,7 +34,7 @@ public class Display extends JLabel
 
     public void update(String state)
     {
-        //System.out.println(state);
+        // System.out.println(state);
         this.state = state;
         setText(state);
         // The red label sits behind the graph canvas, so mirror the text into

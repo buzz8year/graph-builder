@@ -2,6 +2,8 @@ package visualizer.edge;
 
 
 import visualizer.theme.Palette;
+import visualizer.animate.Pulse;
+import visualizer.animate.Grow;
 import visualizer.graph.Graph;
 import visualizer.vertex.Vertex;
 
@@ -35,48 +37,31 @@ public class Edge extends JComponent implements Comparable<Edge>
     public boolean hover = false;
     public boolean traversing = false;
     public boolean dimmed = false;
-    private float pulse = 0f;
-    private javax.swing.Timer timer;
-
-    // NOTE: grow-in animation for freshly created edges
-    private float grow = 1f;
-    private javax.swing.Timer growTimer;
-
-    // NOTE: total grow-in duration
-    public static long GROW_MS = Long.getLong("edge.grow.ms", 500L);
-    public static long GROW_FRAME_MS = Long.getLong("edge.grow.frame.ms", 16L);
-
-    // NOTE: +/- fraction of stroke width/alpha/dot while growing
-    public static float GROW_PULSE_AMP = Float.parseFloat(System.getProperty("edge.grow.pulse", "0.35"));
+    // NOTE: Hover/traversing pulse + grow-in live in visualizer.animate.
+    // pulse oscillates like Vertex (step 0.22); grow ramps 0->1 for the grow-in.
+    private final Pulse pulse = new Pulse(this::repaint, 0.22f);
+    private final Grow grow = new Grow(this::onGrowFrame);
 
     // NOTE: Grow-in: the line is drawn from the v1 endpoint outward until the
     // full segment is reached (grow=1), then drawing settles back to normal.
-    // Called right after the edge is added to the graph.
+    // Called right after the edge is added to the graph. The Grow owns the ramp
+    // timer; the pulse also runs while growing so the dot travels with the tip.
     public void startGrow()
     {
-        grow = 0f;
-        if (growTimer != null)
-            growTimer.stop();
+        pulse.start();
+        grow.start();
+    }
 
-        growTimer = new javax.swing.Timer((int) GROW_FRAME_MS, e ->
+    // NOTE: Grow frame callback: repaint, and once the ramp settles drop the
+    // pulse if nothing else animates us (no hover, no traversal).
+    private void onGrowFrame()
+    {
+        repaint();
+        if (!grow.active() && !hover && !traversing)
         {
-            grow += (float) GROW_FRAME_MS / (float) GROW_MS;
-
-            // NOTE: keep the pulse phase advancing while growing
-            pulse += 0.22f;
-            if (grow >= 1f)
-            {
-                grow = 1f;
-                ((javax.swing.Timer) e.getSource()).stop();
-
-                growTimer = null;
-                if (!hover && timer != null) { timer.stop(); timer = null; }
-            }
-            repaint();
-        });
-
-        growTimer.setRepeats(true);
-        growTimer.start();
+            pulse.stop();
+            pulse.reset();
+        }
     }
 
     public void setHover(boolean h)
@@ -94,20 +79,13 @@ public class Edge extends JComponent implements Comparable<Edge>
         if (this.hover == h)
             return;
 
-        this.hover = h;
-
         // NOTE: Hover now shows an informative popover drawn by Graph.paint
         // (same style as vertices), so we no longer reveal the plain weight label.
-        if (h)
-        {
-            if (timer == null)
-                timer = new javax.swing.Timer(33, e -> { pulse += 0.22f; repaint(); });
-            timer.start();
-        }
-        else if (timer != null)
-        {
-            timer.stop();
-            pulse = 0f;
+        this.hover = h;
+        if (h) pulse.start();
+        else {
+            pulse.stop();
+            pulse.reset();
         }
         repaint();
 
@@ -129,18 +107,10 @@ public class Edge extends JComponent implements Comparable<Edge>
             return;
 
         this.traversing = t;
-
-        if (t)
-        {
-            if (timer == null)
-                timer = new javax.swing.Timer(33, _ -> { pulse += 0.22f; repaint(); });
-
-            timer.start();
-        }
-        else if (!hover && timer != null)
-        {
-            timer.stop();
-            pulse = 0f;
+        if (t) pulse.start();
+        else if (!hover) {
+            pulse.stop();
+            pulse.reset();
         }
         repaint();
     }
@@ -215,25 +185,26 @@ public class Edge extends JComponent implements Comparable<Edge>
         // (linear, so the tip travels at constant speed) while the whole
         // stroke pulsates - width, alpha and the dots breathe on the sine the
         // hover/select pulse uses (phase = pulse), so the edge beats as it appears.
-        if (grow < 1f)
+        if (grow.active())
         {
-            float sinPulse = (float) Math.sin(pulse);
+            float sinPulse = (float) pulse.sin();
             int ax = v1.sx, ay = v1.sy;
 
-            int bx = (int) (ax + (v2.sx - ax) * grow);
-            int by = (int) (ay + (v2.sy - ay) * grow);
+            int bx = (int) (ax + (v2.sx - ax) * grow.value());
+            int by = (int) (ay + (v2.sy - ay) * grow.value());
 
-            float sw = 2.5f * (1f + GROW_PULSE_AMP * sinPulse);
-            int a = Math.min(255, Math.max(0, (int) (alpha * (1f + GROW_PULSE_AMP * sinPulse))));
+            float sw = 2.5f * (1f + Grow.PULSE_AMP * sinPulse);
+            int a = Math.clamp((int) (alpha * (1f + Grow.PULSE_AMP * sinPulse)), 0, 255);
 
             g2.setColor(Palette.withAlpha(c2, a));
             g2.setStroke(new java.awt.BasicStroke(sw, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
             g2.drawLine(ax, ay, bx, by);
 
-            int dot = Math.max(2, (int) (3f * (1f + GROW_PULSE_AMP * sinPulse)));
-            int a2 = Math.min(255, Math.max(0, (int) ((alpha + 60) * (1f + GROW_PULSE_AMP * sinPulse))));
+            int dot = Math.max(2, (int) (3f * (1f + Grow.PULSE_AMP * sinPulse)));
+            int a2 = Math.clamp((int) ((alpha + 60) * (1f + Grow.PULSE_AMP * sinPulse)), 0, 255);
 
             g2.setColor(Palette.withAlpha(c2, a2));
+
             // NOTE: traveling tip
             g2.fillOval(bx - dot, by - dot, dot * 2, dot * 2);
             // NOTE: origin dot it grows from
@@ -241,25 +212,24 @@ public class Edge extends JComponent implements Comparable<Edge>
 
             return;
         }
-        float sw  = (hover ? 3.0f + (float) Math.sin(pulse) * 1.1f : traversing ? 3.0f : EDGE_W);
+        float sw  = (hover ? 3.0f + (float) pulse.sin() * 1.1f : traversing ? 3.0f : EDGE_W);
 
         g2.setPaint(new GradientPaint(sourceX, sourceY, Palette.withAlpha(c1, alpha),
                 endX, endY, Palette.withAlpha(c2, alpha)));
 
         // NOTE: Dashed edges: 8px dashes with round caps, 4px gaps.
-        g2.setStroke(new BasicStroke(sw, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND,
-                                   10f, new float[]{8f, 4f}, 0f));
+        g2.setStroke(new BasicStroke(sw, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10f, new float[]{8f, 4f}, 0f));
         g2.drawLine(sourceX, sourceY, endX, endY);
 
         // NOTE: Traversing: draw a steady glow overlay using the same
         // endpoint-color gradient as hover (full alpha, wider stroke).
         if (traversing)
         {
-            float glow = (float) (0.5 + 0.5 * Math.sin(pulse));
+            float glow = (float) pulse.value();
             Color gc1 = Palette.withAlpha(Palette.EDGE_GLOW, (int)(glow * 200));
             Color gc2 = Palette.withAlpha(Palette.EDGE_GLOW, (int)(glow * 200));
             g2.setPaint(new GradientPaint(sourceX, sourceY, gc1, endX, endY, gc2));
-            g2.setStroke(new BasicStroke(sw + 0.5f + (float) Math.sin(pulse) * 0.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2.setStroke(new BasicStroke(sw + 0.5f + (float) pulse.sin() * 0.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.drawLine(sourceX, sourceY, endX, endY);
         }
 
@@ -285,6 +255,7 @@ public class Edge extends JComponent implements Comparable<Edge>
         // guard against null so we don't NPE when removing one.
         if (mirrorEdge != null)
             removeEdge(mirrorEdge);
+
         removeEdge(this);
     }
 
@@ -292,8 +263,10 @@ public class Edge extends JComponent implements Comparable<Edge>
     {
         if (edge == null)
             return;
+
         if (edge.label != null)
             graph.remove(edge.label);
+
         graph.remove(edge);
 
         // NOTE: Drop the edge from every model list it participates in, otherwise
@@ -312,6 +285,7 @@ public class Edge extends JComponent implements Comparable<Edge>
         for (Edge e : a.edges)
             if ((e.v1 == a && e.v2 == b) || (e.v2 == a && e.v1 == b))
                 return;
+
         a.neighbors.remove(b);
     }
 
@@ -370,6 +344,5 @@ public class Edge extends JComponent implements Comparable<Edge>
         // NOTE: move the component to the projected box
         setBounds(x, y, Math.max(1, w), Math.max(1, h));
     }
-
 
 }

@@ -23,7 +23,7 @@ public class GraphListener extends MouseAdapter
         graph.openVertexDialog();
     }
 
-    // Drag on empty background = rotate the pseudo-3D camera. Vertex/edge
+    // NOTE: Drag on empty background = rotate the pseudo-3D camera. Vertex/edge
     // components consume their own mouse events, so this only fires on the
     // background, never while grabbing a node.
     public void mousePressed(MouseEvent e)
@@ -32,7 +32,7 @@ public class GraphListener extends MouseAdapter
         lastY = e.getY();
     }
 
-    // Background motion feeds the graph's distance-based edge-hover arbiter;
+    // NOTE: Background motion feeds the graph's distance-based edge-hover arbiter;
     // edge components consume their own events and forward them likewise.
     public void mouseMoved(MouseEvent e)
     {

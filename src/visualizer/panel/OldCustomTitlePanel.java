@@ -8,7 +8,7 @@ import visualizer.button.WindowButton;
 import javax.swing.*;
 import java.awt.*;
 
-public class TitlePanel
+public class OldCustomTitlePanel
 {
     JFrame frame;
     // NOTE: windowed bounds to restore after fullscreen
@@ -16,7 +16,7 @@ public class TitlePanel
     private boolean isFullscreen;
     private JPanel panel;
 
-    public TitlePanel(MainFrame frame) {
+    public OldCustomTitlePanel(MainFrame frame) {
         this.frame = frame;
         this.normalBounds = frame.getBounds();
     }

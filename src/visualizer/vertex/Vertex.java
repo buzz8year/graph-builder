@@ -2,6 +2,8 @@ package visualizer.vertex;
 
 
 import visualizer.theme.Palette;
+import visualizer.animate.Pulse;
+import visualizer.animate.Motion;
 import visualizer.edge.Edge;
 import visualizer.graph.Graph;
 
@@ -16,17 +18,15 @@ public class Vertex extends JPanel
 
     // NOTE: default node diameter (px)
     public static int D = Integer.getInteger("node.size", 40);
+    // NOTE: Glow intensity, pulse frame interval, hover-brightness range and the
+    // depth-desaturation floor now live in visualizer.animate (Motion.GLOW /
+    // Motion.HOVER_B_* / Motion.SAT_FLOOR, Pulse.FRAME_MS).
     // NOTE: glow strength (peak alpha)
-    public static int GLOW = Integer.getInteger("glow", 45);
     // NOTE: hover/select animation frame interval
-    public static long PULSE_MS = Long.getLong("pulse.ms", 33L);
 
     // NOTE: brightness multiplier at the trough
-    public static double HOVER_B_MIN = Double.parseDouble(System.getProperty("hover.b.min", "0.9"));
     // NOTE: brightness multiplier at the crest
-    public static double HOVER_B_MAX = Double.parseDouble(System.getProperty("hover.b.max", "2.0"));
     // NOTE: saturation multiplier at the farthest depth
-    public static double SAT_FLOOR = Double.parseDouble(System.getProperty("sat.floor", "0.25"));
 
     public Graph graph;
     public JLabel label;
@@ -52,29 +52,23 @@ public class Vertex extends JPanel
 
     // NOTE: hover / selection animation
     public boolean hover = false;
-    private float pulse = 0f;
-    private javax.swing.Timer timer;
+    // NOTE: Hover/selection pulse driven by a shared visualizer.animate.Pulse (its own
+    // Swing timer that repaints this vertex); hover + selected share one Pulse.
+    private final Pulse pulse = new Pulse(this::repaint, 0.16f);
 
     // NOTE: (Re)start the shared pulse timer that drives BOTH the hover and the
     // selection animation. A selected vertex keeps pulsing even when it is not
     // hovered, so the motion reflects the real stored state, not a one-off.
     private void startPulse()
     {
-        if (timer == null)
-            timer = new javax.swing.Timer((int) PULSE_MS, _ -> { pulse += 0.16f; repaint(); });
-
-        timer.start();
+        pulse.start();
     }
 
     // NOTE: Stop the pulse and reset its phase only when nothing else animates us
     // (neither hover nor the "selected" state is active).
     private void stopPulseIfIdle()
     {
-        if (timer != null && !hover && !state.equals("selected"))
-        {
-            timer.stop();
-            pulse = 0f;
-        }
+        if (!hover && !state.equals("selected")) { pulse.stop(); pulse.reset(); }
     }
 
     public void setHover(boolean h)
@@ -193,7 +187,9 @@ public class Vertex extends JPanel
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        Color color = state.equals("default") ? randomColor : colors.getOrDefault(state, colors.get("default"));
+        Color color = state.equals("default")
+                ? randomColor
+                : colors.getOrDefault(state, colors.get("default"));
 
         // NOTE: Draw the disc CENTERED in the component so its visual center equals the
         // projected point (sx,sy) that edges connect to -> edges stay synced during rotation.
@@ -212,9 +208,7 @@ public class Vertex extends JPanel
         // Hover now pulses as well: amp sweeps 0..1, and the disc brightness
         // multiplier B = B_MIN + (B_MAX - B_MIN) * amp breathes between
         // B_MIN (0.5x) and B_MAX (2.0x) of the assigned color.
-        double amp = animating
-                ? (0.5 + 0.5 * Math.sin(pulse))
-                : 0.0;
+        double amp = pulse.amp(animating);
 
         // NOTE: Depth is conveyed by hue alone now: every vertex keeps uniform
         // transparency (f = 1), so far discs stay just as solid as near ones.
@@ -228,14 +222,7 @@ public class Vertex extends JPanel
         // the crest, <1 darkens toward black at the trough. Hue and saturation
         // are untouched; alpha stays uniform.
         if (hover && !isSelected)
-        {
-            double B = HOVER_B_MIN + (HOVER_B_MAX - HOVER_B_MIN) * amp;
-            color = new Color(
-                    Math.clamp((int) (color.getRed() * B), 0, 255),
-                    Math.clamp((int) (color.getGreen() * B), 0, 255),
-                    Math.clamp((int) (color.getBlue() * B), 0, 255)
-            );
-        }
+            color = Motion.brighten(color, Motion.brightness(amp));
 
         // NOTE: Depth desaturation: nearest (depthFade=1) keeps the full assigned
         // color, farthest (depthFade=0) drops to SAT_FLOOR of its saturation,
@@ -243,11 +230,7 @@ public class Vertex extends JPanel
         // alone, and alpha stays uniform. Selected/hovered vertices skip the
         // shift so highlights stay readable.
         if (!animating && !isSelected && !hover)
-        {
-            float[] hsb = Color.RGBtoHSB(color.getRed(), color.getGreen(), color.getBlue(), null);
-            hsb[1] = (float) Math.max(SAT_FLOOR, hsb[1] * (SAT_FLOOR + (1.0 - SAT_FLOOR) * depthFade));
-            color = Color.getHSBColor(hsb[0], hsb[1], hsb[2]);
-        }
+            color = Motion.desaturate(color, depthFade);
 
 
         // NOTE: soft outer glow, pulsing when selected; hover: steady glow lift
@@ -255,8 +238,8 @@ public class Vertex extends JPanel
         for (int i = glow; i >= 0; i -= 2)
         {
             // NOTE: Hover: steady glow lift, no sine pulse. Selection keeps pulsating.
-            double pulseFactor = hover ? (0.5 + amp * 1.5) : (1 + amp * glowBoost);
-            int a = (int) ((GLOW * (1 - (double) i / glow) * pulseFactor) * f);
+            double pulseFactor = Motion.glowPulseFactor(hover, amp, glowBoost);
+            int a = (int) ((Motion.GLOW * (1 - (double) i / glow) * pulseFactor) * f);
             g.setColor(Palette.withAlpha(color, a));
             g.fillOval(ccx - i, ccy - i, 2 * i, 2 * i);
         }

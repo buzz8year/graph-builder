@@ -2,6 +2,7 @@ package visualizer.traversal;
 
 import visualizer.edge.Edge;
 import visualizer.graph.Graph;
+import visualizer.demo.DemoRunner;
 import visualizer.vertex.Vertex;
 
 import javax.swing.SwingUtilities;
@@ -23,7 +24,7 @@ public class TraversalPrim
         try
         {
             SwingUtilities.invokeAndWait(() -> graph.source.setState("source"));
-            Thread.sleep(Graph.DEMO_STEP_MS);
+            Thread.sleep(DemoRunner.DEMO_STEP_MS);
         }
         catch (Exception ignored) {}
         traverse(graph.source);
@@ -57,11 +58,11 @@ public class TraversalPrim
                         SwingUtilities.invokeAndWait(() -> current.setTraversing(true));
                 }
 
-                Thread.sleep(Graph.DEMO_STEP_MS);
+                Thread.sleep(DemoRunner.DEMO_STEP_MS);
                 process(current);
 
                 SwingUtilities.invokeAndWait(() -> current.v1.setState("result"));
-                Thread.sleep(Graph.DEMO_STEP_MS / 2);
+                Thread.sleep(DemoRunner.DEMO_STEP_MS / 2);
 
                 for (Edge edge : current.v1.edges)
                     if (!graph.visited.contains(edge.v1))

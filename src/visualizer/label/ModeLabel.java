@@ -1,7 +1,7 @@
 package visualizer.label;
 
+import visualizer.status.StatusPanel;
 import visualizer.theme.Typography;
-import visualizer.status.StatusLabel;
 
 import javax.swing.*;
 import java.awt.*;
@@ -18,7 +18,7 @@ public class ModeLabel extends JLabel
     public String cmd = CMD_INIT;
 
     // Mirrors cmd into the status pill; wired once by MainFrame.
-    private StatusLabel status;
+    private StatusPanel statusPanel;
 
     // NOTE: optional callbacks fired when a command is applied (update) or the
     // mode returns to the initial/cleared state (reset/clear). MainFrame wires
@@ -43,9 +43,9 @@ public class ModeLabel extends JLabel
         setToolTipText("The mode or command currently selected.");
     }
 
-    public void attachStatus(StatusLabel status)
+    public void attachStatus(StatusPanel statusPanel)
     {
-        this.status = status;
+        this.statusPanel = statusPanel;
     }
 
     public void update(String name)
@@ -84,8 +84,8 @@ public class ModeLabel extends JLabel
     // NOTE: Tell the pill the name changed (it owns only the run-state, never the name).
     private void push()
     {
-        if (status != null)
-            status.modeChanged();
+        if (statusPanel != null)
+            statusPanel.modeChanged();
     }
 
     @Override

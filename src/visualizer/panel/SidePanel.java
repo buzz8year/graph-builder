@@ -1,17 +1,17 @@
 package visualizer.panel;
 
 
-import visualizer.theme.Palette;
 import visualizer.MainFrame;
-import visualizer.border.RoundedBorder;
-import visualizer.icon.AppIcons;
 import visualizer.menu.MenuBar;
-import visualizer.status.StatusLabel;
+import visualizer.theme.Palette;
+import visualizer.status.StatusPanel;
+import visualizer.border.RoundedBorder;
 import visualizer.util.ContrastDimmer;
+import visualizer.icon.AppIcons;
 
+import java.util.Objects;
 import javax.swing.*;
 import java.awt.*;
-import java.util.Objects;
 
 
 // NOTE: Left panel bar: the menu bar and the status bar now live here instead of
@@ -21,7 +21,7 @@ import java.util.Objects;
 // the card is edged by a hairline #ffffff10 outline over its lighter fill.
 public class SidePanel extends JPanel
 {
-    public StatusLabel statusLabel;
+    public StatusPanel statusPanel;
     public MenuBar menuBar;
 
     // NOTE: chat --gutter around the contents
@@ -40,10 +40,39 @@ public class SidePanel extends JPanel
     // NOTE: corner radius of the rounded card
     public static final int CORNER = 35;
 
-    public SidePanel(MenuBar menuBar, StatusLabel statusLabel)
+    @Override
+    protected void paintComponent(Graphics g)
+    {
+        super.paintComponent(g);
+
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        // NOTE: The bar's frame matches the graph frame's fill (BG), so the panel
+        // blends into the canvas; the card inside it is a shade lighter.
+        g2.setColor(Palette.BG);
+        g2.fillRect(0, 0, getWidth(), getHeight());
+
+        int m = MARGIN;
+        int cardW = Math.max(1, getWidth() - 2 * m);
+        int cardH = Math.max(1, getHeight() - 2 * m);
+
+        g2.setColor(Palette.PANEL); // NOTE: a quant lighter than BG
+        g2.fillRoundRect(m, m, cardW, cardH, 2 * CORNER, 2 * CORNER);
+
+        // NOTE: hairline #ffffff10 outline, inset by 1px so the stroke sits inside the
+        // fill - a faint edge, so the card reads as raised without a hard line.
+        g2.setColor(Palette.OVERLAY_FAINT);
+        g2.setStroke(new BasicStroke(1f));
+        g2.drawRoundRect(m, m, cardW - 1, cardH - 1, 2 * CORNER, 2 * CORNER);
+
+        g2.dispose();
+    }
+
+    public SidePanel(MenuBar menuBar, StatusPanel statusPanel)
     {
         this.menuBar = menuBar;
-        this.statusLabel = statusLabel;
+        this.statusPanel = statusPanel;
 
         setName("SidePanel");
         setLayout(new BorderLayout());
@@ -58,85 +87,26 @@ public class SidePanel extends JPanel
         menuPanel.add(menuBar, BorderLayout.NORTH);
         menuPanel.setOpaque(false);
 
-        JPanel demoPanel = new JPanel(new BorderLayout());
-        demoPanel.setOpaque(false);
-        setDemoSelect(demoPanel);
-
         // NOTE: The status zone anchors to the bottom of the bar. It is a few px wider
         // than the bar's inner column and keeps its own preferred height: the
         // wrapped algorithm output needs that height, and the graph's bottom edge
         // would otherwise be pinned over the zone's rounded corner.
-        JPanel statusPanel = new JPanel(new BorderLayout());
-        statusPanel.add(statusLabel, BorderLayout.SOUTH);
-        statusPanel.setOpaque(false);
-        setUndoRedoRow(statusPanel);
+        JPanel statusPanelWrapper = new JPanel(new BorderLayout());
+        statusPanelWrapper.add(statusPanel, BorderLayout.SOUTH);
+        statusPanelWrapper.setOpaque(false);
+        setUndoRedoRow(statusPanelWrapper);
 
-        menuPanel.add(statusPanel, BorderLayout.SOUTH);
+        menuPanel.add(statusPanelWrapper, BorderLayout.SOUTH);
+
+        JPanel demoPanel = new JPanel(new BorderLayout());
+        demoPanel.setOpaque(false);
+        setDemoSelect(demoPanel);
 
         add(menuPanel, BorderLayout.NORTH);
         add(demoPanel, BorderLayout.CENTER);
 
         setPreferredSize(new Dimension(MainFrame.SIDEBAR_W, MainFrame.H));
     }
-
-
-    private void setDemoSelect(JPanel demoPanel)
-    {
-        String[] demoKeys = { "", "random", "binary-tree", "heap" };
-        String[] demoStrategies = { DEMO_PLACEHOLDER, "Random 3D Graph", "Binary Tree", "Max-Heap" };
-        JComboBox<String> demoComboBox = getStringJComboBox(demoStrategies);
-
-        // NOTE: Vertex-count spinner + checkbox below the demo combo.
-        JCheckBox amountCheckbox = new JCheckBox("Amount:", false);
-
-        JSpinner amountSpinner = new JSpinner(new SpinnerNumberModel(20, 3, 500, 1));
-        amountSpinner.setEnabled(false);
-        amountSpinner.setBorder(new RoundedBorder(8, 6));
-        amountSpinner.putClientProperty("JComponent.sizeMinimum", new Dimension(60, 26));
-        amountCheckbox.addActionListener(e -> amountSpinner.setEnabled(amountCheckbox.isSelected()));
-
-        JPanel amountPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
-        amountPanel.setOpaque(false);
-        amountPanel.add(amountCheckbox);
-        amountPanel.add(amountSpinner);
-
-        demoComboBox.addItemListener(e ->
-        {
-            if (e.getStateChange() != java.awt.event.ItemEvent.SELECTED)
-                return;
-
-            int i = Math.max(0, Math.min(demoKeys.length - 1, demoComboBox.getSelectedIndex()));
-            if (Objects.equals(DEMO_PLACEHOLDER, demoStrategies[i]))
-                return;
-
-            menuBar.graph.announce("Generate: " + demoStrategies[i]);
-            if (amountSpinner.getEditor() instanceof JSpinner.DefaultEditor ed)
-            {
-                try { ed.commitEdit(); }
-                catch (Exception ignored) {}
-            }
-
-            int vc = amountCheckbox.isSelected()
-                    ? ((Number) amountSpinner.getValue()).intValue()
-                    : 0;
-
-            menuBar.graph.runDemo(demoKeys[i], vc);
-            menuBar.graph.markDone();
-        });
-        demoComboBox.putClientProperty("JComboBox.buttonStyle", "none");
-        demoComboBox.putClientProperty("JComponent.borderColor", Palette.TRANSPARENT);
-        demoComboBox.setBorder(new RoundedBorder(40, 11));
-
-        // NOTE: To prevent checkbox from being stretched along all available height.
-        JPanel demoWrapperPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        demoWrapperPanel.add(demoComboBox);
-        // NOTE: The amount row sits directly under the demo comboBox.
-        demoWrapperPanel.add(amountPanel, BorderLayout.SOUTH);
-
-        demoPanel.add(demoWrapperPanel, BorderLayout.CENTER);
-
-    }
-
 
     private void setUndoRedoRow(JPanel statusHolder)
     {
@@ -168,8 +138,9 @@ public class SidePanel extends JPanel
         redoButton.setFocusable(false);
 
         ContrastDimmer.lowContrast(redoButton);
-        redoButton.addActionListener(e -> {
-            if (!menuBar.graph.history.canRedo()) return;
+        redoButton.addActionListener(_ -> {
+            if (!menuBar.graph.history.canRedo())
+                return;
             menuBar.graph.announce("Redo");
             menuBar.graph.redo();
             menuBar.graph.markDone();
@@ -181,36 +152,64 @@ public class SidePanel extends JPanel
         statusHolder.add(undoRedoRow, BorderLayout.NORTH);
     }
 
-
-    @Override
-    protected void paintComponent(Graphics g)
+    private void setDemoSelect(JPanel demoPanel)
     {
-        super.paintComponent(g);
+        String[] demoKeys = { "", "random", "binary-tree", "heap" };
+        String[] demoStrategies = { DEMO_PLACEHOLDER, "Random 3D Graph", "Binary Tree", "Max-Heap" };
+        JComboBox<String> demoComboBox = getStringJComboBox(demoStrategies);
 
-        Graphics2D g2 = (Graphics2D) g.create();
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        // NOTE: Vertex-count spinner + checkbox below the demo combo.
+        JCheckBox amountCheckbox = new JCheckBox("Amount:", false);
 
-        // NOTE: The bar's frame matches the graph frame's fill (BG), so the panel
-        // blends into the canvas; the card inside it is a shade lighter.
-        g2.setColor(Palette.BG);
-        g2.fillRect(0, 0, getWidth(), getHeight());
+        JSpinner amountSpinner = new JSpinner(new SpinnerNumberModel(20, 3, 500, 1));
+        amountSpinner.setEnabled(false);
+        amountSpinner.setBorder(new RoundedBorder(8, 8));
+        amountSpinner.putClientProperty("JComponent.sizeMinimum", new Dimension(60, 26));
+        amountCheckbox.addActionListener(_ -> amountSpinner.setEnabled(amountCheckbox.isSelected()));
 
-        int m = MARGIN;
-        int cardW = Math.max(1, getWidth() - 2 * m);
-        int cardH = Math.max(1, getHeight() - 2 * m);
+        JPanel amountPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
+        amountPanel.add(amountCheckbox);
+        amountPanel.add(amountSpinner);
+        amountPanel.setOpaque(false);
 
-        g2.setColor(Palette.PANEL);   // a quant lighter than BG
-        g2.fillRoundRect(m, m, cardW, cardH, 2 * CORNER, 2 * CORNER);
+        demoComboBox.addItemListener(e ->
+        {
+            if (e.getStateChange() != java.awt.event.ItemEvent.SELECTED)
+                return;
 
-        // NOTE: hairline #ffffff10 outline, inset by 1px so the stroke sits inside the
-        // fill -- a faint edge, so the card reads as raised without a hard line.
-        g2.setColor(Palette.OVERLAY_FAINT);
-        g2.setStroke(new BasicStroke(1f));
-        g2.drawRoundRect(m, m, cardW - 1, cardH - 1, 2 * CORNER, 2 * CORNER);
+            int i = Math.clamp(demoComboBox.getSelectedIndex(), 0, demoKeys.length - 1);
+            if (Objects.equals(DEMO_PLACEHOLDER, demoStrategies[i]))
+                return;
 
-        g2.dispose();
+            menuBar.graph.announce("Generate: " + demoStrategies[i]);
+
+            if (amountSpinner.getEditor() instanceof JSpinner.DefaultEditor ed)
+            {
+                try { ed.commitEdit(); }
+                catch (Exception ignored) {}
+            }
+
+            int vc = amountCheckbox.isSelected()
+                    ? ((Number) amountSpinner.getValue()).intValue()
+                    : 0;
+
+            menuBar.graph.runDemo(demoKeys[i], vc);
+            menuBar.graph.markDone();
+        });
+
+        demoComboBox.putClientProperty("JComboBox.buttonStyle", "none");
+        demoComboBox.putClientProperty("JComponent.borderColor", Palette.TRANSPARENT);
+        demoComboBox.setBorder(new RoundedBorder(40, 11));
+
+        // NOTE: To prevent checkbox from being stretched along all available height.
+        JPanel demoWrapperPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        demoWrapperPanel.add(demoComboBox);
+
+        // NOTE: The amount row sits directly under the demo comboBox.
+        demoWrapperPanel.add(amountPanel, BorderLayout.SOUTH);
+
+        demoPanel.add(demoWrapperPanel, BorderLayout.CENTER);
     }
-
 
     private static JComboBox<String> getStringJComboBox(String[] demoStrategies)
     {

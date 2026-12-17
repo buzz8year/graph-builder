@@ -1,6 +1,7 @@
 package visualizer.traversal;
 
 import visualizer.graph.Graph;
+import visualizer.demo.DemoRunner;
 import visualizer.vertex.Vertex;
 import visualizer.edge.Edge;
 import visualizer.label.Display;
@@ -22,7 +23,7 @@ public class TraversalDFS
         try
         {
             SwingUtilities.invokeAndWait(() -> graph.source.setState("source"));
-            Thread.sleep(Graph.DEMO_STEP_MS);
+            Thread.sleep(DemoRunner.DEMO_STEP_MS);
         }
         catch (Exception ignored) {}
         traverse(graph.source);
@@ -39,7 +40,7 @@ public class TraversalDFS
         try
         {
             SwingUtilities.invokeAndWait(() -> source.setState("current"));
-            Thread.sleep(Graph.DEMO_STEP_MS);
+            Thread.sleep(DemoRunner.DEMO_STEP_MS);
         }
         catch (Exception ignored) {}
 
@@ -57,7 +58,7 @@ public class TraversalDFS
                     try
                     {
                         SwingUtilities.invokeAndWait(() -> edge.setTraversing(true));
-                        Thread.sleep(Graph.DEMO_STEP_MS);
+                        Thread.sleep(DemoRunner.DEMO_STEP_MS);
                     }
                     catch (Exception ignored) {}
                 }
@@ -66,7 +67,7 @@ public class TraversalDFS
                 try
                 {
                     SwingUtilities.invokeAndWait(() -> neighbor.setState("visited"));
-                    Thread.sleep(Graph.DEMO_STEP_MS);
+                    Thread.sleep(DemoRunner.DEMO_STEP_MS);
                 }
                 catch (Exception ignored) {}
 
@@ -78,7 +79,7 @@ public class TraversalDFS
         try
         {
             SwingUtilities.invokeAndWait(() -> source.setState("result"));
-            Thread.sleep(Graph.DEMO_STEP_MS / 2);
+            Thread.sleep(DemoRunner.DEMO_STEP_MS / 2);
         }
         catch (Exception ignored) {}
     }

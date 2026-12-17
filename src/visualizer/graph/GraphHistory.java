@@ -1,13 +1,13 @@
 package visualizer.graph;
 
+import java.util.Collections;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
 
 /**
- * Dual-stack undo/redo manager holding {@link GraphState} snapshots.
+ * NOTE: Dual-stack undo/redo manager holding {@link GraphState} snapshots.
  *
  * <p>The caller ({@link Graph}) pushes the *pre-mutation* snapshot via
  * {@link #push(GraphState)} before every edit. {@link #undo(GraphState)} moves the
@@ -36,14 +36,14 @@ public class GraphHistory
         return !redoStack.isEmpty();
     }
 
-    /** Move {@code current} onto the redo stack and return the previous state. */
+    /** NOTE: Move {@code current} onto the redo stack and return the previous state. */
     public GraphState undo(GraphState current)
     {
         redoStack.push(current);
         return undoStack.pop();
     }
 
-    /** Move {@code current} onto the undo stack and return the next state. */
+    /** NOTE: Move {@code current} onto the undo stack and return the next state. */
     public GraphState redo(GraphState current)
     {
         undoStack.push(current);
@@ -51,7 +51,7 @@ public class GraphHistory
     }
 
     /**
-     * A non-destructive view of the saved snapshots, ordered oldest → newest.
+     * NOTE: A non-destructive view of the saved snapshots, ordered oldest → newest.
      *
      * <p>{@code push} uses {@code ArrayDeque.push} (add-first), so the head is the
      * newest entry; iterating yields newest → oldest, which we reverse.
